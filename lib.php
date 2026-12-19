@@ -218,6 +218,7 @@ function page_csp(string $nonce): void
 {
     header("Content-Security-Policy: default-src 'none'; "
         . "script-src 'self' 'nonce-$nonce' https://unpkg.com https://cdn.jsdelivr.net; "
+        . "worker-src 'self'; "
         . "style-src 'self'; "
         . "img-src 'self' data: https:; "
         . "media-src 'self'; "
@@ -470,9 +471,42 @@ function render_document(array $cfg, string $root, ?string $file): array
 
     // Raw markdown travels escaped in a hidden textarea; app.js renders and sanitises it.
     return [200, '<article class="doc" data-md data-file="' . h($rel) . '"' . $attrs . '>'
-         . '<div class="crumbs">' . $crumbs . '</div>'
+         . '<div class="doc-bar"><div class="crumbs">' . $crumbs . '</div></div>'
          . '<textarea class="md-src" hidden>' . h($md) . '</textarea>'
          . '<div class="md-body"></div>'
          . pager($root, $rel)
          . '</article>', $rel];
+}
+
+/**
+ * List every document in reading order with its optional audio and timing sidecars
+ * and approximate byte size, used by the offline cache manager ("Save all").
+ *
+ * @return list<array{file:string, label:string, audio:?string, vtt:?string, bytes:int}>
+ */
+function doc_manifest(string $root): array
+{
+    $items = [];
+    foreach (reading_order(doc_entries($root)) as $rel) {
+        $abs = safe_path($root, $rel, MD_EXT);
+        if ($abs === null) continue;
+        $bytes = (int)filesize($abs);
+        $media = doc_media($root, $rel);
+        if ($media['audio'] !== null) {
+            $a = safe_path($root, $media['audio'], ext_regex(AUDIO_TYPES));
+            if ($a !== null) $bytes += (int)filesize($a);
+        }
+        if ($media['vtt'] !== null) {
+            $v = safe_path($root, $media['vtt'], ext_regex(TIMING_TYPES));
+            if ($v !== null) $bytes += (int)filesize($v);
+        }
+        $items[] = [
+            'file'  => $rel,
+            'label' => doc_label($rel),
+            'audio' => $media['audio'],
+            'vtt'   => $media['vtt'],
+            'bytes' => $bytes,
+        ];
+    }
+    return $items;
 }

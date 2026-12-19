@@ -28,6 +28,10 @@ No database, no build step, no Composer. Copy the files, put your `.md` files in
 - Add `chapter.vtt` (sentence timings) and the sentence being read is highlighted and kept in view. Tap any sentence to jump there.
 - Includes a tool to make those timing files for you: [`utility/vtt-aligner`](utility/vtt-aligner/).
 
+**Offline & airplane mode**
+- Click **Save offline** on any page (or **Save all** in the sidebar) to cache its text, local images, narration audio, and read-along timing file in the browser.
+- Revisit the site or any saved page while offline; saved pages are marked in the sidebar and audio seeking works offline via byte-range responses from the Service Worker. Saved pages refresh themselves when you view them online; **Refresh all** re-downloads everything. Requires HTTPS (or `localhost`), and `sw.js` must be served from the same folder as `index.php`. On Safari/iOS, browsers may clear saved site data after about 7 days of inactivity unless the site is added to the Home Screen.
+
 **Secure by default**
 - Strict path checking (no `../` tricks, symlink escapes or hidden files), a tight Content Security Policy, pinned and integrity-checked libraries, and sanitised Markdown HTML. Details in [Security](#security).
 
@@ -206,6 +210,8 @@ The theme menu and saved settings both read from that list, so nothing else need
 | `config.php` | Your settings |
 | `app.js` | Markdown rendering, links and images, reading controls, lightbox, navigation |
 | `player.js` | The audio player and read-along |
+| `offline.js` | Offline caching UI, cache management, and offline navigation hydration |
+| `sw.js` | Service Worker for offline shell, cached pages, and byte-range audio playback |
 | `style.css` | Layout and themes |
 | `docs/` | Your content (sample pages included) |
 | `utility/vtt-aligner/` | Optional tool for making read-along timing files ([guide](utility/vtt-aligner/README.md)) |

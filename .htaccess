@@ -2,7 +2,8 @@
 Options -Indexes -MultiViews
 DirectoryIndex index.php
 
-# Only index.php, api.php, app.js and style.css need to be reachable.
+# Only index.php, api.php, style.css and the scripts (app.js, player.js,
+# offline.js, sw.js) need to be reachable.
 <FilesMatch "^\.|^(lib|config)\.php$|\.(md|markdown|log|bak|swp|ini|lock|json|example)$">
     Require all denied
 </FilesMatch>

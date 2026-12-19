@@ -68,13 +68,17 @@ $JSON = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESC
     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
   </button>
   <span id="topbar-title"><?= h($title) ?></span>
+  <span class="offline-badge" hidden>Offline</span>
 </header>
 
 <div id="scrim" hidden></div>
 
 <aside id="sidebar">
   <header>
-    <a class="brand" href="index.php"><?= h($title) ?></a>
+    <div class="brand-row">
+      <a class="brand" href="index.php"><?= h($title) ?></a>
+      <span class="offline-badge" hidden>Offline</span>
+    </div>
 
     <div class="controls">
       <div class="control">
@@ -96,6 +100,17 @@ $JSON = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESC
         <input type="checkbox" id="dyslexic" role="switch">
         <span class="track" aria-hidden="true"></span>
       </label>
+
+      <div class="control offline-control" id="offline-control" hidden>
+        <div class="offline-meta">
+          <span class="label">Offline</span>
+          <span class="offline-summary" id="offline-summary">None saved</span>
+        </div>
+        <div class="offline-actions">
+          <button type="button" id="offline-save-all" class="offline-btn" title="Save all pages, audio and read-along for offline use">Save all</button>
+          <button type="button" id="offline-clear" class="offline-btn" hidden title="Remove all saved offline pages">Clear</button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -194,5 +209,6 @@ $JSON = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESC
 
 <script src="app.js"></script>
 <script src="player.js"></script>
+<script src="offline.js"></script>
 </body>
 </html>
