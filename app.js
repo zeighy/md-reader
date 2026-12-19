@@ -127,6 +127,59 @@
       .replace(/\s+/g, '-');
   }
 
+  // YAML front matter: a "---" line at the very top, then YAML, then a closing
+  // "---" (or "..."). Left in, markdown would show it as a rule and a stray
+  // heading. To leave alone a page that merely opens with a horizontal rule,
+  // the block only counts if it has a top-level "key:" line and every other
+  // top-level line is a key, a "- item", or a "# comment".
+  var FRONT_MATTER = /^\uFEFF?---[ \t]*\r?\n([\s\S]*?\r?\n)?(?:---|\.\.\.)[ \t]*(?:\r?\n|$)/;
+  // A key is quoted, or plain: not starting with a YAML indicator (so "> Note:",
+  // "**Bold**:", "[link](x):" aren't keys), and may hold colons ("og:title").
+  var YAML_KEY = /^(?:"(?:[^"\\\r\n]|\\.)*"|'(?:[^'\r\n]|'')*'[ \t]*|[^\s#&*!|>'"%@`,\[\]{}:?-](?:[^:\r\n]|:(?=\S))*):(?:[ \t]|$)/;
+  var YAML_OTHER = /^(?:-(?:[ \t]|$)|#|[ \t]|$)/; // list item, comment, indented or blank
+
+  // Returns the markdown with any front matter taken off, plus the YAML itself
+  // (yaml is '' when there was none, or when the block was empty).
+  function splitFrontMatter(md) {
+    var none = { yaml: '', keys: 0, body: md };
+    var m = FRONT_MATTER.exec(md);
+    if (!m) return none;
+    var yaml = (m[1] || '').replace(/^(?:[ \t]*\r?\n)+/, '').trimEnd();
+    var keys = 0;
+    var lines = yaml ? yaml.split(/\r?\n/) : [];
+    for (var i = 0; i < lines.length; i++) {
+      if (YAML_KEY.test(lines[i])) keys++;
+      else if (!YAML_OTHER.test(lines[i])) return none;
+    }
+    if (yaml && !keys) return none;
+    return { yaml: yaml, keys: keys, body: md.slice(m[0].length) };
+  }
+  // offline.js reads the raw markdown too (for titles and images), so it uses this.
+  window.mdvSplitFrontMatter = splitFrontMatter;
+
+  // Collapsed by default, so it stays out of the way until someone opens it.
+  // Sits outside .md-body, so read-along and the page title never look at it.
+  function frontMatterBlock(fm) {
+    var d = document.createElement('details');
+    d.className = 'front-matter';
+    var s = document.createElement('summary');
+    var label = document.createElement('span');
+    label.textContent = 'Metadata';
+    var count = document.createElement('span');
+    count.className = 'front-matter-count';
+    count.textContent = fm.keys === 1 ? '1 field' : fm.keys + ' fields';
+    s.appendChild(label);
+    s.appendChild(document.createTextNode(' ')); // so it reads "Metadata 3 fields", not "Metadata3 fields"
+    s.appendChild(count);
+    var pre = document.createElement('pre');
+    var code = document.createElement('code');
+    code.textContent = fm.yaml; // plain text: never parsed as HTML
+    pre.appendChild(code);
+    d.appendChild(s);
+    d.appendChild(pre);
+    return d;
+  }
+
   // Renders the main document and the header.md / footer.md blocks alike.
   function renderDoc(article, taken) {
     var src = article.querySelector('textarea.md-src');
@@ -136,7 +189,10 @@
     var baseDir = file.indexOf('/') >= 0 ? file.slice(0, file.lastIndexOf('/')) : '';
     var body = article.querySelector('.md-body');
 
-    body.innerHTML = DOMPurify.sanitize(marked.parse(src.value), PURIFY);
+    var fm = splitFrontMatter(src.value);
+    body.innerHTML = DOMPurify.sanitize(marked.parse(fm.body), PURIFY);
+    // header.md / footer.md lose their front matter too, but get no box on every page.
+    if (isMain && fm.yaml) body.parentNode.insertBefore(frontMatterBlock(fm), body);
     src.remove();
 
     // Keep IDs unique and clear of the app's own (prevents DOM clobbering),

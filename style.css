@@ -461,6 +461,58 @@ button, select, input { font: inherit; color: inherit; }
   background: color-mix(in srgb, var(--accent) 22%, var(--bg));
 }
 
+/* YAML front matter, folded away above the document until opened. */
+.front-matter {
+  margin: 0 0 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 0.85em; /* scales with the A− / A+ text size */
+  letter-spacing: normal;
+}
+.front-matter summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.8rem;
+  min-height: 2.25rem;
+  color: var(--muted);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.front-matter summary::-webkit-details-marker { display: none; }
+.front-matter summary::before {
+  content: "";
+  flex: none;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.15s;
+}
+.front-matter[open] summary::before { transform: rotate(45deg); }
+.front-matter summary:hover { color: var(--text); }
+.front-matter summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+.front-matter-count { font-weight: 400; }
+.front-matter pre {
+  margin: 0;
+  padding: 0.7rem 0.9rem 0.8rem;
+  border-top: 1px solid var(--border);
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.95em;
+  line-height: 1.5;
+  white-space: pre;
+}
+.front-matter pre code { font-family: inherit; }
+@media (prefers-reduced-motion: reduce) {
+  .front-matter summary::before { transition: none; }
+}
+
 .md-body { overflow-wrap: break-word; }
 .md-body > :first-child { margin-top: 0; }
 
@@ -1061,7 +1113,7 @@ html:not(.pl-on) #player-notices { bottom: calc(var(--pl-space, 0px) + 0.75rem +
 }
 
 @media print {
-  #player, #player-tab, #player-notices, .doc-bar, .offline-badge { display: none !important; }
+  #player, #player-tab, #player-notices, .doc-bar, .offline-badge, .front-matter { display: none !important; }
 }
 
 /* ======================================================================
@@ -1137,5 +1189,6 @@ body.is-offline #tree a:not(.is-cached) { opacity: 0.5; }
 
 @media (pointer: coarse) {
   .offline-page-btn { min-height: 2.35rem; padding: 0.35rem 0.8rem; }
+  .front-matter summary { min-height: 2.75rem; }
   .offline-btn { min-height: 2.35rem; }
 }
