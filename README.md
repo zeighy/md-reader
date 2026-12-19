@@ -78,6 +78,7 @@ docs/
 - **Images:** write them the usual way, relative to the Markdown file: `![Map](../images/map.png)`. A leading `/` means the docs folder root. PNG, JPG, GIF, WebP, AVIF, SVG, BMP and ICO are supported, and web images work too.
 - **Links:** `[next chapter](02%20The%20Market.md)` or `[a section](notes.md#tables)` open inside the reader.
 - **Header and footer:** `header.md` / `footer.md` at the top level of `docs/` appear on every page and never in the sidebar or Previous/Next. Paths inside them are relative to `docs/`.
+- **YAML front matter** (a `---` block at the very top) is tucked into a collapsed **Metadata** box above the page; click or tap it to see the fields.
 - **HTML in Markdown** is allowed but sanitised: no scripts, styles, forms or iframes.
 
 ---

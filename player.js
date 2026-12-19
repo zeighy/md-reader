@@ -305,7 +305,7 @@
   window.addEventListener('touchmove', userScrolled, { passive: true });
   window.addEventListener('keydown', function (e) {
     if (['PageUp', 'PageDown', 'ArrowUp', 'ArrowDown', 'Home', 'End', ' '].indexOf(e.key) < 0) return;
-    if (e.target.closest && e.target.closest('input, select, textarea, button, dialog')) return;
+    if (e.target.closest && e.target.closest('input, select, textarea, button, summary, dialog')) return;
     userScrolled();
   });
   var scrollQueued = false;

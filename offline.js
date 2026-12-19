@@ -141,6 +141,11 @@
 
   // ---- Extracting local assets from a rendered fragment -------------------
 
+  // The markdown without its YAML front matter, which isn't part of the page.
+  function mdBody(md) {
+    return window.mdvSplitFrontMatter ? window.mdvSplitFrontMatter(md).body : md;
+  }
+
   // Asset URLs a rendered page needs: local images (and local image links)
   // in the document and in header.md / footer.md.
   function collectImageUrls(container, add) {
@@ -151,7 +156,7 @@
       var baseDir = f.indexOf('/') >= 0 ? f.slice(0, f.lastIndexOf('/')) : '';
       // A <template> is inert: nothing in it loads or runs while we look.
       var tpl = document.createElement('template');
-      tpl.innerHTML = DOMPurify.sanitize(marked.parse(ta.value), {
+      tpl.innerHTML = DOMPurify.sanitize(marked.parse(mdBody(ta.value)), {
         FORBID_TAGS: ['style', 'script', 'iframe', 'object', 'embed'],
         ALLOW_DATA_ATTR: false
       });
@@ -175,7 +180,7 @@
     var label = doc.getAttribute('data-label') || file;
     var ta = doc.querySelector('textarea.md-src');
     if (ta) {
-      var m = /^\s{0,3}#\s+(.+?)\s*#*\s*$/m.exec(ta.value);
+      var m = /^\s{0,3}#\s+(.+?)\s*#*\s*$/m.exec(mdBody(ta.value));
       if (m) label = m[1];
     }
     var images = [];
