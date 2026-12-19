@@ -77,7 +77,8 @@ server {
         return 404;
     }
 
-    # ---- Everything else (app.js, style.css) -----------------------------
+    # ---- Everything else (style.css, app.js, player.js, offline.js, sw.js) ---
+    # sw.js must be served as JavaScript from the same folder as index.php.
     location / {
         try_files $uri $uri/ =404;
     }

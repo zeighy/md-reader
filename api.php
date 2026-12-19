@@ -121,6 +121,13 @@ switch ($action) {
         fclose($fh);
         break;
 
+    case 'manifest':
+        // Public list of documents and their media sidecars for offline caching.
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-cache');
+        echo json_encode(['pages' => doc_manifest($ROOT)], JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+        break;
+
     default:
         // Unknown, missing or malformed action.
         http_response_code(400);
